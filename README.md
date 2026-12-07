@@ -138,6 +138,13 @@ Set `MONGODB_TEST_URI` to point the API tests at another database.
 
 ## Deploying a live demo (free tiers)
 
+**Quickest:** `render.yaml` is a Render Blueprint for a public, read-only demo. On Render choose
+*New → Blueprint*, pick this repo, and paste your MongoDB Atlas connection string when asked.
+`SEED_DEMO=true` fills the empty database with the 230 fictional demo applications on first start,
+and `READ_ONLY=true` lets visitors look around without changing anything.
+
+Manual setup:
+
 1. Create a free **MongoDB Atlas** cluster and copy its connection string.
 2. On **Render** (or Railway), create a *Web Service* from this repo with the **Dockerfile**,
    and set `MONGODB_URI` to the Atlas string. One service serves the API, the React app at `/`

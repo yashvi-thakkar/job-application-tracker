@@ -14,6 +14,15 @@ async function main() {
   await mongoose.connect(MONGODB_URI);
   console.log(`MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`);
   await mongoose.model('Application').syncIndexes();
+  // SEED_DEMO=true: fill an EMPTY database with the 230 fictional demo applications (for the live demo).
+  if (process.env.SEED_DEMO === 'true') {
+    const Application = mongoose.model('Application');
+    if ((await Application.estimatedDocumentCount()) === 0) {
+      const rows = require('../seed/demo_applications.json');
+      await Application.insertMany(rows);
+      console.log(`Seeded ${rows.length} demo applications`);
+    }
+  }
   createApp().listen(PORT, process.env.HOST || '0.0.0.0', () => console.log(`API running on http://localhost:${PORT}/api`));
 }
 

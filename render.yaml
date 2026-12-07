@@ -1,0 +1,18 @@
+# Render Blueprint: public, read-only DEMO of the Job Tracker.
+# It only ever holds the 230 fictional demo applications (seeded on first start).
+# Real application data stays on your own PC and must never be imported here.
+services:
+  - type: web
+    name: job-application-tracker
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false            # paste your MongoDB Atlas connection string when Render asks
+      - key: READ_ONLY
+        value: "true"          # visitors can look, nobody can add/edit/delete
+      - key: SEED_DEMO
+        value: "true"          # empty database -> load the fictional demo rows
+      - key: APP_PASSWORD
+        generateValue: true    # random admin password (only needed to change demo data)
