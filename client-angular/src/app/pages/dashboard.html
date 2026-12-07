@@ -1,0 +1,85 @@
+<main class="page">
+  <div class="page-head">
+    <h1>Dashboard</h1>
+    <span class="muted">Your job search at a glance</span>
+  </div>
+
+  @if (error()) {
+    <div class="error">Could not load dashboard: {{ error() }}</div>
+  } @else if (stats(); as s) {
+    <section class="grid tiles">
+      <div class="card tile"><div class="label">Total applications</div><div class="value">{{ s.total }}</div><div class="sub">{{ s.thisWeek }} in the last 7 days</div></div>
+      <div class="card tile"><div class="label">Replies received</div><div class="value">{{ s.replied }}</div><div class="sub">{{ s.replyRate }}% reply rate</div></div>
+      <div class="card tile"><div class="label">Interviews + offers</div><div class="value">{{ s.interviews }}</div><div class="sub">{{ s.interviewRate }}% of applications</div></div>
+      <div class="card tile"><div class="label">Offers</div><div class="value">{{ s.offers }}</div><div class="sub">{{ s.active }} still active</div></div>
+      <div class="card tile"><div class="label">No reply yet</div><div class="value">{{ s.noReply }}</div><div class="sub">Applied, ghosted or withdrawn</div></div>
+    </section>
+
+    <section class="grid two">
+      <div class="card">
+        <h2>Status breakdown</h2>
+        <div class="hbars">
+          @for (r of statusRows(); track r.status) {
+            <div class="hbar" [title]="r.status + ': ' + r.n">
+              <div class="name"><span class="dot st-{{ r.status }}"></span>{{ r.status }}</div>
+              <div class="track"><div class="fill st-{{ r.status }}" [style.width.%]="r.width"></div></div>
+              <div class="num">{{ r.n }}<span>{{ r.pct }}%</span></div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Follow-ups
+          @if (s.followUps.overdueCount > 0) { <span class="badge-overdue">{{ s.followUps.overdueCount }} overdue</span> }
+        </h2>
+        @if (followUps().length === 0) {
+          <div class="empty">No follow-ups due in the next 7 days 🎉</div>
+        } @else {
+          <ul class="flist">
+            @for (a of followUps(); track a._id) {
+              <li>
+                <div class="who"><b>{{ a.company }}</b><span>{{ a.role }}</span></div>
+                <app-status-pill [status]="a.status" />
+                <span [class]="isOverdue(a.followUpDate) ? 'badge-overdue' : 'muted'">
+                  {{ isOverdue(a.followUpDate) ? 'Overdue ' : '' }}{{ a.followUpDate | date: 'dd MMM yyyy' : 'UTC' }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+        <a routerLink="/applications" [queryParams]="{ followUp: 'due' }" class="btn sm" style="margin-top: 10px">See all due follow-ups</a>
+      </div>
+
+      <div class="card">
+        <h2>Applications per month</h2>
+        <div class="cols" role="img" aria-label="Applications per month for the last 12 months">
+          @for (m of monthRows(); track m.month) {
+            <div class="col">
+              <span class="tip">{{ m.long }}: {{ m.count }} applications</span>
+              @if (m.count > 0) { <span class="count">{{ m.count }}</span> }
+              <div class="bar" [style.height.%]="m.height"></div>
+            </div>
+          }
+        </div>
+        <div class="col-labels">@for (m of monthRows(); track m.month) { <span>{{ m.short }}</span> }</div>
+      </div>
+
+      <div class="card">
+        <h2>Where you applied (replies / total)</h2>
+        @if (sourceRows().length === 0) { <div class="empty">No data yet</div> }
+        <div class="hbars">
+          @for (x of sourceRows(); track x.source) {
+            <div class="hbar" [title]="x.source + ': ' + x.replied + ' replies from ' + x.count">
+              <div class="name">{{ x.source }}</div>
+              <div class="track"><div class="fill" [style.width.%]="x.width"></div></div>
+              <div class="num">{{ x.replied }}/{{ x.count }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  } @else {
+    <p class="muted">Loading...</p>
+  }
+</main>

@@ -1,0 +1,15 @@
+{
+  "name": "job-application-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Job Application Tracker - MongoDB, Express, Node.js API with React and Angular frontends + Python CSV/Excel importer",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client-react install && npm --prefix client-angular install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:react": "npm --prefix client-react run dev",
+    "dev:angular": "npm --prefix client-angular start",
+    "build": "npm --prefix client-react run build && npm --prefix client-angular run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test && npm --prefix client-angular test -- --watch=false"
+  }
+}

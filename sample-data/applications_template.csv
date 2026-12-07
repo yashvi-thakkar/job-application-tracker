@@ -1,0 +1,4 @@
+Company,Role,Location,Source,Applied Date,Status,Follow-up Date,Contact Name,Contact Email,Salary,Job Link,Notes
+Example Tech Pvt Ltd,React Developer,Ahmedabad,LinkedIn,02/12/2026,Applied,09/12/2026,,,4-6 LPA,https://example.com/jobs/1,Dates are DD/MM/YYYY
+Sample Softwares,Node.js Developer,Remote,Naukri,25/11/2026,Interview,08/12/2026,Priya (HR),hr@example.com,,,"Round 1 done, technical round next"
+Demo Infotech,Full Stack Developer,Pune,Referral,10/11/2026,Rejected,,,,,,

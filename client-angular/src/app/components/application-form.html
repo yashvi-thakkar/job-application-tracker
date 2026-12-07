@@ -1,0 +1,33 @@
+<div class="backdrop" (mousedown)="backdrop($event)">
+  <form class="modal" [formGroup]="form" (ngSubmit)="save()" role="dialog" aria-modal="true" aria-labelledby="form-title">
+    <h2 id="form-title">{{ application() ? 'Edit application' : 'Add application' }}</h2>
+    @if (error()) { <div class="error">{{ error() }}</div> }
+    <div class="form-grid">
+      <div class="field"><label for="f-company">Company <span class="req">*</span></label>
+        <input id="f-company" class="input" formControlName="company" autofocus /></div>
+      <div class="field"><label for="f-role">Role <span class="req">*</span></label>
+        <input id="f-role" class="input" formControlName="role" /></div>
+      <div class="field"><label for="f-applied">Applied date <span class="req">*</span></label>
+        <input id="f-applied" type="date" class="input" formControlName="appliedDate" /></div>
+      <div class="field"><label for="f-status">Status</label>
+        <select id="f-status" class="input" formControlName="status">
+          @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+        </select></div>
+      <div class="field"><label for="f-follow">Follow-up date</label>
+        <input id="f-follow" type="date" class="input" formControlName="followUpDate" /></div>
+      <div class="field"><label for="f-source">Source</label>
+        <input id="f-source" class="input" list="ng-sources" formControlName="source" placeholder="LinkedIn, Naukri..." />
+        <datalist id="ng-sources">@for (s of sources; track s) { <option [value]="s"></option> }</datalist></div>
+      <div class="field"><label for="f-loc">Location</label><input id="f-loc" class="input" formControlName="location" /></div>
+      <div class="field"><label for="f-sal">Salary / CTC</label><input id="f-sal" class="input" formControlName="salary" /></div>
+      <div class="field"><label for="f-cn">Contact name</label><input id="f-cn" class="input" formControlName="contactName" /></div>
+      <div class="field"><label for="f-ce">Contact email</label><input id="f-ce" type="email" class="input" formControlName="contactEmail" /></div>
+      <div class="field full"><label for="f-link">Job link</label><input id="f-link" type="url" class="input" formControlName="jobLink" placeholder="https://" /></div>
+      <div class="field full"><label for="f-notes">Notes</label><textarea id="f-notes" class="input" rows="3" formControlName="notes"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn" (click)="close()">Cancel</button>
+      <button type="submit" class="btn primary" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save' }}</button>
+    </div>
+  </form>
+</div>

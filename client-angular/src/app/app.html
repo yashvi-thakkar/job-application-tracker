@@ -1,0 +1,19 @@
+<header class="topbar">
+  <div class="brand">💼 Job Tracker <small>Angular</small></div>
+  <nav class="nav">
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/applications" routerLinkActive="active">Applications</a>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn primary" (click)="ui.openForm()">+ Add application</button>
+  <a class="btn" href="/logout" title="Sign out">Sign out</a>
+</header>
+
+<router-outlet />
+
+@if (ui.editing() !== undefined) {
+  <app-application-form [application]="ui.editing()" />
+}
+@if (ui.toast()) {
+  <div class="toast" role="status">{{ ui.toast() }}</div>
+}

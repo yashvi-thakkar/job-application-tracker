@@ -1,0 +1,73 @@
+<main class="page">
+  <div class="page-head">
+    <h1>Applications</h1>
+    <span class="muted">{{ data().total }} found</span>
+    <div class="spacer"></div>
+    <a class="btn" [href]="exportUrl()">Export CSV</a>
+  </div>
+
+  <div class="toolbar">
+    <input class="input search" placeholder="Search company, role, location, notes..." aria-label="Search"
+      [value]="search() || ''" (input)="onSearch($any($event.target).value)" />
+    <select class="input" aria-label="Status filter" [value]="status() || ''" (change)="update({ status: $any($event.target).value })">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) { <option [value]="s" [selected]="s === status()">{{ s }}</option> }
+    </select>
+    <label class="btn" style="cursor: pointer">
+      <input type="checkbox" [checked]="followUp() === 'due'" (change)="update({ followUp: $any($event.target).checked ? 'due' : '' })" />
+      Follow-up due
+    </label>
+  </div>
+
+  @if (error()) { <div class="error">{{ error() }}</div> }
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          @for (c of columns; track c[0]) {
+            <th class="sortable" (click)="toggleSort(c[0])">{{ c[1] }}{{ arrow(c[0]) }}</th>
+          }
+          <th>Source</th>
+          <th>Location</th>
+          <th aria-label="Actions"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (!loading() && data().items.length === 0) {
+          <tr><td colspan="7" class="empty">No applications match. Add one or import your CSV/Excel with the Python script.</td></tr>
+        }
+        @for (a of data().items; track a._id) {
+          <tr>
+            <td class="company">
+              <b>@if (a.jobLink) { <a [href]="a.jobLink" target="_blank" rel="noreferrer">{{ a.company }}</a> } @else { {{ a.company }} }</b>
+              <span>{{ a.role }}</span>
+            </td>
+            <td>{{ a.appliedDate | date: 'dd MMM yyyy' : 'UTC' }}</td>
+            <td>
+              <span class="dot st-{{ a.status }}" style="margin-right: 6px"></span>
+              <select class="status-select" aria-label="Status" (change)="changeStatus(a, $any($event.target).value)">
+                @for (s of statuses; track s) { <option [value]="s" [selected]="s === a.status">{{ s }}</option> }
+              </select>
+            </td>
+            <td [class.overdue]="isOverdue(a)">
+              @if (a.followUpDate) { {{ a.followUpDate | date: 'dd MMM yyyy' : 'UTC' }} } @else { <span class="muted">-</span> }
+            </td>
+            <td>{{ a.source || '-' }}</td>
+            <td>{{ a.location || '-' }}</td>
+            <td style="text-align: right">
+              <button class="btn sm" (click)="edit(a)">Edit</button>
+              <button class="btn sm danger" (click)="remove(a)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pager">
+    <span class="muted">Page {{ pageNum() }} of {{ data().pages }}</span>
+    <button class="btn sm" [disabled]="pageNum() <= 1" (click)="update({ page: '' + (pageNum() - 1) })">Previous</button>
+    <button class="btn sm" [disabled]="pageNum() >= data().pages" (click)="update({ page: '' + (pageNum() + 1) })">Next</button>
+  </div>
+</main>
