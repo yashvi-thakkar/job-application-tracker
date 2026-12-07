@@ -50,3 +50,13 @@ test('too many wrong tries are rate limited', async () => {
   for (let i = 0; i < 12; i++) last = await agent.post('/api/auth/login').send({ password: 'wrong' });
   assert.equal(last.status, 429);
 });
+
+test('READ_ONLY demo: anyone can read, nobody without the password can write', async () => {
+  process.env.READ_ONLY = 'true';
+  try {
+    assert.equal((await request(app).post('/api/applications').send({})).status, 403);
+    assert.equal((await request(app).delete('/api/applications?confirm=yes')).status, 403);
+    const s = await request(app).get('/api/auth/status');
+    assert.equal(s.body.readOnly, true);
+  } finally { delete process.env.READ_ONLY; }
+});

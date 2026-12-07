@@ -128,15 +128,26 @@ function authRoutes() {
   router.get('/logout', logout);
   router.post('/api/auth/logout', logout);
 
-  router.get('/api/auth/status', (req, res) => res.json({ enabled: enabled(), authenticated: isAuthed(req) }));
+  router.get('/api/auth/status', (req, res) => res.json({
+    enabled: enabled(), readOnly: readOnly(), authenticated: enabled() ? isAuthed(req) : !readOnly(),
+  }));
   return router;
 }
 
 // Blocks everything else until signed in: API calls get 401, page loads go to /login.
+// READ_ONLY=true (public demo): anyone may look, only the password holder may change data.
+const readOnly = () => process.env.READ_ONLY === 'true';
+const isRead = (req) => req.method === 'GET' || req.method === 'HEAD';
+
 function requireAuth(req, res, next) {
+  if (readOnly()) {
+    if (isRead(req)) return next();
+    if (enabled() && isAuthed(req)) return next();
+    return res.status(403).json({ message: 'This is a read-only demo. Changes are turned off.' });
+  }
   if (isAuthed(req) || req.path === '/api/health') return next();
   if (req.path.startsWith('/api')) return res.status(401).json({ message: 'Login required' });
   return res.redirect('/login');
 }
 
-module.exports = { authRoutes, requireAuth, enabled };
+module.exports = { authRoutes, requireAuth, enabled, readOnly };
