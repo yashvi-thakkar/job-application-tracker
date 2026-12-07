@@ -60,3 +60,12 @@ test('READ_ONLY demo: anyone can read, nobody without the password can write', a
     assert.equal(s.body.readOnly, true);
   } finally { delete process.env.READ_ONLY; }
 });
+
+test('APP_USERNAME: login needs the right username too', async () => {
+  process.env.APP_USERNAME = 'test_user';
+  try {
+    assert.match((await request(app).get('/login')).text, /name="username"/);
+    assert.equal((await request(app).post('/api/auth/login').set('X-Forwarded-For', '10.9.9.9').send({ username: 'other', password: PASSWORD })).status, 401);
+    assert.equal((await request(app).post('/api/auth/login').set('X-Forwarded-For', '10.9.9.9').send({ username: 'Test_User', password: PASSWORD })).status, 200);
+  } finally { delete process.env.APP_USERNAME; }
+});

@@ -9,6 +9,7 @@ const COOKIE = 'jt_session';
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 const password = () => process.env.APP_PASSWORD || '';
+const username = () => process.env.APP_USERNAME || ''; // optional: when set, login also needs it
 const enabled = () => password().length > 0;
 
 // Changing APP_PASSWORD (or SESSION_SECRET) logs everyone out.
@@ -87,8 +88,9 @@ const loginPage = (error = '') => `<!doctype html>
   .err{color:#b91c1c;font-size:14px;margin:10px 0 0}
 </style></head><body>
 <form method="post" action="/login">
-  <h1>Job Tracker</h1><p>This tracker is private. Enter the password to continue.</p>
-  <input type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required>
+  <h1>Job Tracker</h1><p>This tracker is private. Sign in to continue.</p>
+  ${username() ? '<input name="username" placeholder="Username" autocomplete="username" autofocus required style="margin-bottom:10px">' : ''}
+  <input type="password" name="password" placeholder="Password" autocomplete="current-password" ${username() ? '' : 'autofocus'} required>
   <button type="submit">Sign in</button>
   ${error ? `<p class="err">${error}</p>` : ''}
 </form></body></html>`;
@@ -109,10 +111,12 @@ function authRoutes() {
       const msg = 'Too many wrong tries. Wait 15 minutes and try again.';
       return json ? res.status(429).json({ message: msg }) : res.status(429).type('html').send(loginPage(msg));
     }
-    if (!safeEqual((req.body && req.body.password) || '', password())) {
+    const body = req.body || {};
+    const userOk = !username() || safeEqual(String(body.username || '').trim().toLowerCase(), username().toLowerCase());
+    if (!safeEqual(body.password || '', password()) || !userOk) {
       recordFailure(req.ip);
-      return json ? res.status(401).json({ message: 'Wrong password' })
-        : res.status(401).type('html').send(loginPage('Wrong password.'));
+      return json ? res.status(401).json({ message: 'Wrong username or password' })
+        : res.status(401).type('html').send(loginPage('Wrong username or password.'));
     }
     failures.delete(req.ip);
     setCookie(req, res, makeToken(), MAX_AGE_MS);
